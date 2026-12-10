@@ -81,7 +81,7 @@ const FirebaseLogin = ({ handleSignIn, ...others }) => {
                                 onBlur={handleBlur}
                                 onChange={handleChange}
                                 label="Phone"
-                                inputProps={{}}
+                                inputProps={{ 'data-testid': 'login-phone-input' }}
                             />
                             {touched.phone && errors.phone && (
                                 <FormHelperText error id="standard-weight-helper-text-phone-login">
@@ -117,7 +117,7 @@ const FirebaseLogin = ({ handleSignIn, ...others }) => {
                                     </InputAdornment>
                                 }
                                 label="Password"
-                                inputProps={{}}
+                                inputProps={{ 'data-testid': 'login-password-input' }}
                             />
                             {touched.password && errors.password && (
                                 <FormHelperText error id="standard-weight-helper-text-password-login">
@@ -141,6 +141,7 @@ const FirebaseLogin = ({ handleSignIn, ...others }) => {
                                     type="submit"
                                     variant="contained"
                                     color="secondary"
+                                    data-testid="login-submit-button"
                                 >
                                     Sign in
                                 </Button>
