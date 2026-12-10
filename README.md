@@ -2,6 +2,352 @@
 
 後台前端骨架：以 Vite 產生 React 專案，並套用 `template/admin` 的樣板與 `lastest/admin/add_packages.sh` 的套件版本。
 
+> 執行 `init_project.sh` 後，此 README 會被移除，產出的專案使用 Vite 產生的預設 README。
+
+---
+
+## 技術棧
+
+| 分類 | 套件 | 版本 |
+|------|------|------|
+| 建構工具 | Vite | 8.3.8 |
+| UI 框架 | React | 19.3.1 |
+| UI 元件庫 | MUI (@mui/material) | 9.5.0 |
+| 圖示 | @mui/icons-material | 9.5.0 |
+| 圖示 | @tabler/icons-react | 3.51.0 |
+| 路由 | react-router | 7.18.5 |
+| 狀態管理 | Redux | 5.0.1 |
+| 狀態管理 | react-redux | 9.3.1 |
+| 非同步流程 | redux-saga | 1.6.0 |
+| 狀態持久化 | redux-persist | 6.0.0 |
+| HTTP | axios | 1.21.1 |
+| 表單 | Formik | 2.4.9 |
+| 驗證 | Yup | 1.7.1 |
+| 動畫 | framer-motion | 14.14.0 |
+| 圖表 | ApexCharts | 8.8.2 |
+| Linter | oxlint | 1.93.0 |
+| 單元測試 | Vitest | 5.1.0 |
+| E2E 測試 | Playwright | 1.49.0 |
+
+---
+
+## 建立新專案
+
+### 前置需求
+
+- Node.js 22+
+- npm（建立 Vite 專案）
+- yarn（安裝套件）
+
+### 步驟
+
+```bash
+# 在骨架根目錄執行，將 my-app 替換為實際的專案名稱
+bash lastest/admin/init_project.sh my-app
+```
+
+執行後 `init_project.sh` 會依序：
+
+1. 以 `npm create vite@9.3.4` 建立 React 專案
+2. 刪除預設 `src/`，複製 `template/admin/` 覆蓋為專案原始碼
+3. 複製 `template/vite/vite.config.js`
+4. 執行 `add_packages.sh`，以 yarn 安裝固定版本套件
+5. 複製 `.github/` 工作流程與 Issue 範本
+6. 複製 `.env.example` 為 `.env`
+7. 移除 `template/`、`lastest/`、`README.md`，將內容移至根目錄
+
+### 初始化後的必要設定
+
+編輯 `.env` 填入後端 API 位址：
+
+```
+VITE_DOMAIN_URL=https://your-api-domain.com
+```
+
+---
+
+## 專案結構（template/admin/）
+
+初始化後 `template/admin/` 的內容會成為產出專案的 `src/`。
+
+```
+src/
+├── main.jsx                # 應用程式進入點
+├── App.jsx                 # 根元件，注入 Theme 與 GlobalLoader
+├── config.js               # 全域設定（basename、defaultPath、主題參數）
+├── index.css               # 全域樣式
+│
+├── actions/                # Redux action creators
+│   ├── authActions.js      # 登入、登出、token 更新
+│   ├── customizationActions.js  # 主題客製化
+│   ├── globalAreaActions.js     # 全域 UI 狀態（loading 等）
+│   └── taskActions.js      # 任務列表
+│
+├── apis/                   # Axios 封裝
+│   ├── index.js            # axios instance（讀取 VITE_DOMAIN_URL）
+│   ├── interceptors.js     # response 攔截：401 → 自動登出
+│   ├── auth.js             # 登入 / 登出 API
+│   └── tasks.js            # 任務 CRUD API
+│
+├── constants/
+│   ├── actionTypes.js      # Redux action type 常數
+│   └── index.js            # UI 常數（gridSpacing、drawerWidth）
+│
+├── reducers/               # Redux reducers
+│   ├── index.js            # rootReducer
+│   ├── initialState.js     # 初始狀態
+│   ├── authReducer.js      # 認證狀態（token、user、isAuthenticated）
+│   ├── customizationReducer.js  # 主題設定
+│   ├── fetchingReducer.js  # 全域 loading 狀態
+│   └── taskReducer.js      # 任務列表
+│
+├── sagas/                  # Redux-Saga 非同步流程
+│   ├── index.js            # rootSaga
+│   ├── watcher.js          # takeEvery / takeLatest 監聽
+│   ├── authSagas.js        # 登入、登出流程
+│   ├── taskSagas.js        # 任務 CRUD 流程
+│   └── sagaErrorHandler.js # Saga 統一錯誤處理
+│
+├── store/
+│   └── configureStore.js   # Redux store + redux-persist + redux-saga 組裝
+│
+├── middlewares/
+│   └── fetchingMiddleware.js  # 自動管理 fetching 狀態的 middleware
+│
+├── routes/
+│   ├── index.js            # useRoutes 組裝所有路由
+│   ├── MainRoutes.jsx      # 主要路由（需登入）
+│   └── AuthenticationRoutes.jsx  # 認證路由（登入、註冊）
+│
+├── screens/                # 頁面元件（index.js + view.jsx 分離）
+│   ├── DashboardScreen/    # 儀表板（含 ApexCharts 示例圖表）
+│   ├── LoginScreen/        # 登入頁
+│   ├── RegisterScreen/     # 註冊頁
+│   ├── TaskScreen/         # 任務管理範例頁
+│   ├── SampleScreen/       # 空白範例頁
+│   ├── UtilsTypographyScreen/   # MUI 字型展示
+│   ├── UtilsColorScreen/        # MUI 色彩展示
+│   ├── UtilsShadowScreen/       # MUI 陰影展示
+│   ├── UtilsMaterialIconsScreen/  # Material Icons 展示
+│   └── UtilsTablerIconsScreen/    # Tabler Icons 展示
+│
+├── layout/
+│   ├── MainLayout/         # 主要版型（Header + Sidebar + 內容區）
+│   │   ├── Header/         # 頂部列（搜尋、通知、使用者選單）
+│   │   ├── Sidebar/        # 側邊選單（依 menu-items 渲染）
+│   │   └── LogoSection/    # Logo，點擊返回首頁
+│   ├── MinimalLayout/      # 最小版型（僅用於認證頁面）
+│   ├── Customization/      # 右側主題客製化面板
+│   └── NavigationScroll.js # 路由切換時自動捲回頂部
+│
+├── menu-items/             # 側邊選單定義
+│   ├── index.js            # 合併所有群組
+│   ├── dashboard.js        # 儀表板群組
+│   ├── utilities.js        # 工具頁群組
+│   └── other.js            # 其他群組（範例頁）
+│
+├── components/             # 共用元件
+│   ├── AuthCardWrapper.jsx  # 認證頁面卡片容器
+│   ├── AuthWrapper1.js      # 認證頁面左側圖案背景
+│   ├── GlobalLoader.jsx     # 全域 loading overlay
+│   └── ProtectedRoute.jsx  # 路由守衛（未登入跳轉 /login）
+│
+├── ui-component/           # UI 基礎元件
+│   ├── ApexChart.jsx        # ApexCharts 封裝（SSR 安全）
+│   ├── ApexChartCore.jsx    # ApexCharts 核心動態載入
+│   ├── Loadable.jsx         # React.lazy 加載元件（帶 Suspense）
+│   ├── Loader.jsx           # 全頁載入指示器
+│   ├── Logo.jsx             # Logo 元件
+│   ├── cards/               # 卡片元件（MainCard、SubCard、AuthFooter）
+│   │   └── Skeleton/        # 骨架屏（載入中佔位）
+│   └── extended/            # 延伸元件（Avatar、Breadcrumbs、AnimateButton）
+│
+├── themes/                  # MUI 主題設定
+│   ├── index.js             # themes(customization) 工廠函式
+│   ├── palette.js           # 調色盤
+│   ├── typography.js        # 字型設定
+│   ├── compStyleOverride.js # 元件樣式覆寫
+│   └── defaultTheme.js      # MUI 完整預設值明列（供自訂主題對照）
+│
+├── hooks/
+│   └── useScriptRef.js      # 解決非同步操作後元件已卸載的問題
+│
+├── assets/                  # 靜態資源（圖片、SVG）
+└── utils/                   # 工具函式
+```
+
+---
+
+## 認證流程
+
+```
+使用者輸入帳密
+  → Formik 驗證（Yup schema）
+  → dispatch LOGIN_REQUEST
+  → authSagas: 呼叫 apis/auth.js
+  → 成功: 存入 token → dispatch LOGIN_SUCCESS → 跳轉 /dashboard/default
+  → 失敗: dispatch LOGIN_FAILURE → 顯示錯誤訊息
+
+API 回應 401
+  → interceptors.js 攔截
+  → dispatch SIGN_OUT → 清除 token → 跳轉 /login
+```
+
+redux-persist 設定 `blacklist: ['fetching', 'auth']`，token 不會持久化至 localStorage，關閉分頁後需重新登入。
+
+---
+
+## 新增頁面
+
+### 1. 建立 Screen
+
+```
+src/screens/YourScreen/
+  ├── index.js    # 連接 Redux state 與 dispatch
+  └── view.jsx    # 純 UI 元件
+```
+
+### 2. 在路由中登記
+
+```js
+// routes/MainRoutes.jsx
+const YourScreen = Loadable(lazy(() => import('screens/YourScreen')));
+
+// children 加入：
+{ path: 'your-path', element: <ProtectedRoute><YourScreen /></ProtectedRoute> }
+```
+
+### 3. 加入選單（選擇性）
+
+```js
+// menu-items/your-group.js
+export default {
+  id: 'your-group',
+  title: '群組名稱',
+  type: 'group',
+  children: [
+    {
+      id: 'your-item',
+      title: '頁面名稱',
+      type: 'item',
+      url: '/your-path',
+      icon: IconYour,
+    },
+  ],
+};
+```
+
+---
+
+## 新增 API 串接
+
+### 1. 建立 API 函式
+
+```js
+// apis/your.js
+import { getServer } from './index';
+
+export const fetchYourData = (params) =>
+  getServer().get('/your-endpoint', { params });
+```
+
+### 2. 建立 Action
+
+```js
+// actions/yourActions.js
+import types from 'constants/actionTypes';
+export const fetchYourDataRequest = (params) => ({
+  type: types.FETCH_YOUR_DATA_REQUEST,
+  params,
+});
+```
+
+### 3. 建立 Saga
+
+```js
+// sagas/yourSagas.js
+import { call, put } from 'redux-saga/effects';
+import { fetchYourData } from 'apis/your';
+
+export function* fetchYourDataSaga({ params }) {
+  try {
+    const response = yield call(fetchYourData, params);
+    yield put({ type: types.FETCH_YOUR_DATA_SUCCESS, data: response.data });
+  } catch (error) {
+    yield put({ type: types.FETCH_YOUR_DATA_FAILURE, error });
+  }
+}
+```
+
+### 4. 在 watcher 中監聽
+
+```js
+// sagas/watcher.js
+yield takeLatest(types.FETCH_YOUR_DATA_REQUEST, fetchYourDataSaga);
+```
+
+---
+
+## E2E 測試（`e2e/`）
+
+E2E 測試與主專案獨立，使用單獨的 `package.json`，初始化後 `e2e/` 保留在根目錄。
+
+### 設定
+
+```bash
+cd e2e
+cp .env.example .env
+# 填入測試帳號：TEST_PHONE、TEST_PASSWORD
+npm install
+npx playwright install chromium
+```
+
+### 執行
+
+```bash
+# 在專案根目錄先啟動 dev server
+yarn dev
+
+# 另開終端機
+cd e2e
+npm test            # 執行全部測試
+npm run test:web    # 只跑 web 專案
+npm run report      # 開啟 HTML 報告
+```
+
+### 目錄結構
+
+```
+e2e/
+├── playwright.config.js        # 設定（HTML + JUnit reporter，baseURL）
+├── .env.example                # 環境變數範本
+├── shared/
+│   └── config/env.js           # 共用設定（baseUrl、testAccount）
+└── web/
+    ├── page-objects/
+    │   └── LoginPage.js        # 登入頁 POM
+    └── tests/
+        └── auth/
+            └── login.spec.js   # 登入流程測試
+```
+
+報告輸出：`e2e/playwright-report/`（HTML）、`e2e/test-results/results.xml`（JUnit）
+
+---
+
+## CI/CD
+
+`.github/workflows/deploy-dev.yml` — PR 合併至 `develop` 分支時觸發：
+
+1. 安裝套件（`yarn install --frozen-lockfile`）
+2. 注入 `DEV_ENV` secret 為 `.env`
+3. `yarn build` 產出靜態檔案
+4. SCP 上傳至 dev server
+
+需在 GitHub Actions secrets 設定：`DEV_ENV`、`DEV_USER_NAME`、`DEV_HOST`、`TARGET`
+
+---
+
 ## 主題（Material UI Theme）
 
 主題的完整預設值明列在 `template/admin/themes/defaultTheme.js`（產出專案中的位置為 `src/themes/defaultTheme.js`）。
@@ -9,7 +355,6 @@
 - 此檔是 Material UI 官方預設主題的完整明列，可作為自訂主題的基底，**專案目前實際套用的是 Berry 主題**（`themes/index.js`，由 `App.js` 載入），`defaultTheme.js` 預設沒有被 App 使用。
 - 對照版本：`@mui/material` 7.3.11 與專案使用的 9.5.0，兩者 `createTheme()` 的預設值經逐欄比對**完全相同**；9.5.0 僅多了內部欄位與 `motion.reducedMotion`（預設 `'never'`，檔案中未列出）。
 - `themes/__tests__/defaultTheme.test.js` 會比對此檔與函式庫的 `createTheme()` 預設值，升級 MUI 後若預設值改變，測試會失敗。
-- 本檔在執行 `init_project.sh` 後會被移除（產出專案使用 Vite 產生的 README），所以主題的重點說明同時寫在 `defaultTheme.js` 的檔頭註解。
 
 官方文件：
 
@@ -24,174 +369,6 @@
 | 轉場動畫 | https://mui.com/material-ui/customization/transitions/ |
 | 元件客製 | https://mui.com/material-ui/customization/theme-components/ |
 | 暗色模式 | https://mui.com/material-ui/customization/dark-mode/ |
-
-### 基礎色：六種語意色
-
-官方文件定義的語意色（color intentions）共有**六種**，不是五種：`primary`、`secondary`、`error`、`warning`、`info`、`success`。
-
-| 色名 | 用途（依官方說明） |
-|---|---|
-| `primary` | 主要的介面元素，品牌主色；多數元件的 `color` 預設為 primary |
-| `secondary` | 次要的介面元素，用於需要與 primary 區分的地方，元件以 `color="secondary"` 套用 |
-| `error` | 使用者必須注意的元素，例如表單驗證失敗、錯誤訊息 |
-| `warning` | 具潛在風險的操作或重要訊息 |
-| `info` | 突顯中性的提示資訊 |
-| `success` | 使用者觸發的操作成功完成 |
-
-每一種色都由四個值組成：
-
-| token | 意義 |
-|---|---|
-| `main` | 基準色，元件最常使用的顏色 |
-| `light` | 比 `main` 亮的版本，常用於 hover、淺色背景 |
-| `dark` | 比 `main` 暗的版本，常用於按下、強調邊框 |
-| `contrastText` | 放在 `main` 背景上的文字色，確保可讀性 |
-
-預設值（亮色模式）：
-
-| 色名 | `main` | `light` | `dark` | `contrastText` |
-|---|---|---|---|---|
-| `primary` | `#1976d2` | `#42a5f5` | `#1565c0` | `#fff` |
-| `secondary` | `#9c27b0` | `#ba68c8` | `#7b1fa2` | `#fff` |
-| `error` | `#d32f2f` | `#ef5350` | `#c62828` | `#fff` |
-| `warning` | `#ed6c02` | `#ff9800` | `#e65100` | `#fff` |
-| `info` | `#0288d1` | `#03a9f4` | `#01579b` | `#fff` |
-| `success` | `#2e7d32` | `#4caf50` | `#1b5e20` | `#fff` |
-
-兩個控制參數：
-
-| 參數 | 預設 | 說明 |
-|---|---|---|
-| `contrastThreshold` | 3 | 決定 `contrastText` 用白字或深色字。數值越大，越多背景色會被視為「亮色」而使用深色字（預設為 3:1 對比） |
-| `tonalOffset` | 0.2 | 自訂顏色只提供 `main` 時，用此值自動計算 `light` 與 `dark`，僅適用自訂色 |
-
-### 文字色（`palette.text`）
-
-| token | 亮色模式 | 暗色模式 | 說明 |
-|---|---|---|---|
-| `primary` | `rgba(0, 0, 0, 0.87)` | `#fff` | 主要文字：標題、內文 |
-| `secondary` | `rgba(0, 0, 0, 0.6)` | `rgba(255, 255, 255, 0.7)` | 次要文字：說明、輔助資訊 |
-| `disabled` | `rgba(0, 0, 0, 0.38)` | `rgba(255, 255, 255, 0.5)` | 停用狀態的文字 |
-
-暗色模式另外有 `text.icon`（`rgba(255, 255, 255, 0.5)`）。
-
-### 背景色（`palette.background`）
-
-| token | 亮色模式 | 暗色模式 | 說明 |
-|---|---|---|---|
-| `default` | `#fff` | `#121212` | 頁面底色 |
-| `paper` | `#fff` | `#121212` | 卡片、選單、對話框等「紙張」表面 |
-
-### 其他調色盤欄位
-
-| 欄位 | 預設 | 說明 |
-|---|---|---|
-| `mode` | `'light'` | `'light'` 或 `'dark'`，切換後 `text`、`background`、`action`、`divider` 與各語意色的 `main` 會一併改變 |
-| `divider` | `rgba(0, 0, 0, 0.12)`（暗色 `rgba(255, 255, 255, 0.12)`） | 分隔線、表格線、輸入框外框 |
-| `common` | `black: #000`、`white: #fff` | 不隨 `mode` 改變的固定黑白 |
-| `grey` | 見下 | 灰階 |
-| `action` | 見下 | 互動狀態色 |
-
-`grey`：`50` #fafafa、`100` #f5f5f5、`200` #eeeeee、`300` #e0e0e0、`400` #bdbdbd、`500` #9e9e9e、`600` #757575、`700` #616161、`800` #424242、`900` #212121、`A100` #f5f5f5、`A200` #eeeeee、`A400` #bdbdbd、`A700` #616161。
-
-`action`（亮色模式）：元件在各種互動狀態下使用的顏色與透明度。
-
-| token | 值 |
-|---|---|
-| `active` | `rgba(0, 0, 0, 0.54)` |
-| `hover` | `rgba(0, 0, 0, 0.04)` |
-| `hoverOpacity` | `0.04` |
-| `selected` | `rgba(0, 0, 0, 0.08)` |
-| `selectedOpacity` | `0.08` |
-| `disabled` | `rgba(0, 0, 0, 0.26)` |
-| `disabledBackground` | `rgba(0, 0, 0, 0.12)` |
-| `disabledOpacity` | `0.38` |
-| `focus` | `rgba(0, 0, 0, 0.12)` |
-| `focusOpacity` | `0.12` |
-| `activatedOpacity` | `0.12` |
-
-### 字型（`typography`）
-
-| 設定 | 預設 | 說明 |
-|---|---|---|
-| `fontFamily` | `"Roboto", "Helvetica", "Arial", sans-serif` | MUI 本身不含字型檔，需自行載入 Roboto（例如 `@fontsource/roboto`），否則瀏覽器會退回後面的字型 |
-| `fontSize` | 14 | 基準字級（px） |
-| `htmlFontSize` | 16 | `<html>` 的字級（px），rem 換算以此為基準；`theme.typography.pxToRem(px)` 會以它換算 |
-| `fontWeightLight` / `Regular` / `Medium` / `Bold` | 300 / 400 / 500 / 700 | 字重 |
-
-13 個字型變體：
-
-| 變體 | 字級 | 字重 | 行高 | 字距 / 轉換 |
-|---|---|---|---|---|
-| `h1` | 6rem | 300 | 1.167 | -0.01562em |
-| `h2` | 3.75rem | 300 | 1.2 | -0.00833em |
-| `h3` | 3rem | 400 | 1.167 | 0em |
-| `h4` | 2.125rem | 400 | 1.235 | 0.00735em |
-| `h5` | 1.5rem | 400 | 1.334 | 0em |
-| `h6` | 1.25rem | 500 | 1.6 | 0.0075em |
-| `subtitle1` | 1rem | 400 | 1.75 | 0.00938em |
-| `subtitle2` | 0.875rem | 500 | 1.57 | 0.00714em |
-| `body1` | 1rem | 400 | 1.5 | 0.00938em |
-| `body2` | 0.875rem | 400 | 1.43 | 0.01071em |
-| `button` | 0.875rem | 500 | 1.75 | 0.02857em / uppercase |
-| `caption` | 0.75rem | 400 | 1.66 | 0.03333em |
-| `overline` | 0.75rem | 400 | 2.66 | 0.08333em / uppercase |
-
-`h1` 到 `h6` 為標題，`subtitle1`、`subtitle2` 為副標題，`body1`、`body2` 為內文（`body1` 是多數元件的預設字型），`button`、`caption`、`overline` 為特殊用途。另有 `inherit` 變體，沿用父層字型。
-
-### 版面與其他
-
-斷點（各值為該斷點生效的最小視窗寬度，供 `useMediaQuery`、`sx` 與 `Grid` 的 `size` 使用）：
-
-| 斷點 | 最小寬度 |
-|---|---|
-| `xs` | 0px |
-| `sm` | 600px |
-| `md` | 900px |
-| `lg` | 1200px |
-| `xl` | 1536px |
-
-| 設定 | 預設 | 說明 |
-|---|---|---|
-| `spacing` | 8 | `theme.spacing(n)` 等於 `n * 8px` |
-| `shape.borderRadius` | 4 | 元件預設圓角（px） |
-| `direction` | `'ltr'` | 文字方向，`'rtl'` 為由右至左 |
-| `shadows` | 25 層 | 索引 0 到 24，對應 `elevation` |
-| `mixins.toolbar` | 56 / 48 / 64 | 手機 56px、橫向手機 48px、寬度 600px 以上 64px |
-
-z-index（數字越大越上層）：
-
-| 層級 | 值 |
-|---|---|
-| `mobileStepper` | 1000 |
-| `fab` | 1050 |
-| `speedDial` | 1050 |
-| `appBar` | 1100 |
-| `drawer` | 1200 |
-| `modal` | 1300 |
-| `snackbar` | 1400 |
-| `tooltip` | 1500 |
-
-轉場動畫時間（毫秒）：
-
-| 名稱 | 值 |
-|---|---|
-| `shortest` | 150 |
-| `shorter` | 200 |
-| `short` | 250 |
-| `standard` | 300 |
-| `complex` | 375 |
-| `enteringScreen` | 225 |
-| `leavingScreen` | 195 |
-
-緩動曲線：
-
-| 名稱 | 值 |
-|---|---|
-| `easeInOut` | `cubic-bezier(0.4, 0, 0.2, 1)` |
-| `easeOut` | `cubic-bezier(0.0, 0, 0.2, 1)` |
-| `easeIn` | `cubic-bezier(0.4, 0, 1, 1)` |
-| `sharp` | `cubic-bezier(0.4, 0, 0.6, 1)` |
 
 ### 使用方式
 
@@ -208,9 +385,7 @@ const theme = createTheme({
 });
 ```
 
-`palette` 這樣寫會整個取代預設值，沒有提供的語意色、`text`、`background` 等欄位由 MUI 依預設值補齊。自訂顏色只提供 `main` 時，`light`、`dark`、`contrastText` 會依 `tonalOffset` 與 `contrastThreshold` 自動計算。
-
-切換為暗色模式，只提供 `mode` 即可，其餘值由 MUI 依模式計算（背景 `#121212`、文字 `#fff`、`primary.main` 變為 `#90caf9`）：
+切換為暗色模式：
 
 ```js
 const darkTheme = createTheme({
@@ -219,4 +394,32 @@ const darkTheme = createTheme({
 });
 ```
 
-注意：不要把 `defaultThemeOptions.palette` 展開後再改 `mode`。`text`、`background`、`action`、`divider`、各語意色在檔案中是亮色模式的明確數值，會蓋過 `mode` 的計算結果，實測背景仍會是 `#fff`、文字仍是深色。
+注意：不要把 `defaultThemeOptions.palette` 展開後再改 `mode`，`text`、`background` 等亮色模式的明確數值會蓋過 `mode` 的計算結果。
+
+---
+
+## 相關資源
+
+| 分類 | 資源 | 網址 |
+|------|------|------|
+| 建構 | Vite 文件 | https://vite.dev/guide/ |
+| 建構 | @vitejs/plugin-react | https://github.com/vitejs/vite-plugin-react |
+| UI | React 19 文件 | https://react.dev/ |
+| UI | MUI 元件 | https://mui.com/material-ui/all-components/ |
+| UI | MUI 系統（sx prop） | https://mui.com/system/getting-started/ |
+| UI | Tabler Icons | https://tabler.io/icons |
+| UI | Material Icons | https://mui.com/material-ui/material-icons/ |
+| 路由 | React Router v7 | https://reactrouter.com/home |
+| 狀態 | Redux Toolkit 文件 | https://redux.js.org/ |
+| 狀態 | redux-saga 文件 | https://redux-saga.js.org/ |
+| 狀態 | redux-persist | https://github.com/rt2zz/redux-persist |
+| HTTP | Axios | https://axios-http.com/docs/intro |
+| 表單 | Formik | https://formik.org/docs/overview |
+| 驗證 | Yup | https://github.com/jquense/yup |
+| 動畫 | Framer Motion | https://motion.dev/docs/react-quick-start |
+| 圖表 | ApexCharts | https://apexcharts.com/docs/react-charts/ |
+| Linter | oxlint | https://oxc.rs/docs/guide/usage/linter |
+| 單元測試 | Vitest | https://vitest.dev/guide/ |
+| 單元測試 | Testing Library | https://testing-library.com/docs/react-testing-library/intro/ |
+| E2E | Playwright | https://playwright.dev/docs/intro |
+| CI/CD | GitHub Actions | https://docs.github.com/en/actions |
