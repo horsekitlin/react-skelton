@@ -4,7 +4,6 @@ import { lazy } from 'react';
 import Loadable from 'ui-component/Loadable';
 import MinimalLayout from 'layout/MinimalLayout';
 
-// login option 3 routing
 const LoginScreen = Loadable(lazy(() => import('screens/LoginScreen')));
 const RegisterScreen = Loadable(lazy(() => import('screens/RegisterScreen')));
 
