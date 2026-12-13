@@ -70,111 +70,99 @@ VITE_DOMAIN_URL=https://your-api-domain.com
 
 初始化後 `template/admin/` 的內容會成為產出專案的 `src/`。
 
+### 樣板已包含的檔案
+
 ```
 src/
 ├── main.jsx                # 應用程式進入點
 ├── App.jsx                 # 根元件，注入 Theme 與 GlobalLoader
-├── config.js               # 全域設定（basename、defaultPath、主題參數）
+├── config.js               # 全域設定（basename: ''、defaultPath: '/dashboard/default'）
 ├── index.css               # 全域樣式
+├── setupTests.js           # Vitest 測試環境設定
 │
-├── actions/                # Redux action creators
-│   ├── authActions.js      # 登入、登出、token 更新
-│   ├── customizationActions.js  # 主題客製化
-│   ├── globalAreaActions.js     # 全域 UI 狀態（loading 等）
-│   └── taskActions.js      # 任務列表
-│
-├── apis/                   # Axios 封裝
+├── apis/
 │   ├── index.js            # axios instance（讀取 VITE_DOMAIN_URL）
-│   ├── interceptors.js     # response 攔截：401 → 自動登出
-│   ├── auth.js             # 登入 / 登出 API
-│   └── tasks.js            # 任務 CRUD API
+│   └── interceptors.js     # response 攔截：401 → dispatch SIGN_OUT
 │
 ├── constants/
-│   ├── actionTypes.js      # Redux action type 常數
+│   ├── actionTypes.js      # 以 flux-constants 自動產生 action type 常數
 │   └── index.js            # UI 常數（gridSpacing、drawerWidth）
 │
-├── reducers/               # Redux reducers
-│   ├── index.js            # rootReducer
-│   ├── initialState.js     # 初始狀態
-│   ├── authReducer.js      # 認證狀態（token、user、isAuthenticated）
+├── reducers/
+│   ├── index.js            # rootReducer（combineReducers: auth、customization、task、fetching）
+│   ├── initialState.js     # 各 slice 初始值
+│   ├── authReducer.js      # 認證狀態（isAuth、token、user）
 │   ├── customizationReducer.js  # 主題設定
-│   ├── fetchingReducer.js  # 全域 loading 狀態
-│   └── taskReducer.js      # 任務列表
+│   └── fetchingReducer.js  # loading 狀態（pendingActionTypes 陣列）
 │
-├── sagas/                  # Redux-Saga 非同步流程
-│   ├── index.js            # rootSaga
-│   ├── watcher.js          # takeEvery / takeLatest 監聽
-│   ├── authSagas.js        # 登入、登出流程
-│   ├── taskSagas.js        # 任務 CRUD 流程
-│   └── sagaErrorHandler.js # Saga 統一錯誤處理
+├── sagas/
+│   ├── watcher.js          # 動作監聽規則（takeLatest / takeEvery）
+│   ├── authSagas.js        # 登入流程（signInSaga）
+│   ├── taskSagas.js        # 任務 CRUD 流程（範例，含 Bearer token 模式）
+│   └── sagaErrorHandler.js # HTTP 錯誤碼→繁體中文訊息
 │
 ├── store/
-│   └── configureStore.js   # Redux store + redux-persist + redux-saga 組裝
-│
-├── middlewares/
-│   └── fetchingMiddleware.js  # 自動管理 fetching 狀態的 middleware
+│   └── configureStore.js   # Redux store + redux-persist + saga + fetchingMiddleware
 │
 ├── routes/
 │   ├── index.js            # useRoutes 組裝所有路由
 │   ├── MainRoutes.jsx      # 主要路由（需登入）
 │   └── AuthenticationRoutes.jsx  # 認證路由（登入、註冊）
 │
-├── screens/                # 頁面元件（index.js + view.jsx 分離）
+├── components/
+│   ├── AuthCardWrapper.jsx  # 認證頁面卡片容器
+│   ├── GlobalLoader.jsx     # 全域 loading overlay
+│   ├── ProtectedRoute.jsx   # 路由守衛（未登入跳轉 /login）
+│   └── auth-forms/
+│       ├── AuthLogin.jsx    # 登入表單（Formik + Yup）
+│       └── AuthRegister.jsx # 註冊表單（Formik + Yup）
+│
+├── screens/                # 頁面元件（各頁面含 view.jsx，部分含 components/ 子目錄）
 │   ├── DashboardScreen/    # 儀表板（含 ApexCharts 示例圖表）
 │   ├── LoginScreen/        # 登入頁
 │   ├── RegisterScreen/     # 註冊頁
 │   ├── TaskScreen/         # 任務管理範例頁
 │   ├── SampleScreen/       # 空白範例頁
-│   ├── UtilsTypographyScreen/   # MUI 字型展示
-│   ├── UtilsColorScreen/        # MUI 色彩展示
-│   ├── UtilsShadowScreen/       # MUI 陰影展示
-│   ├── UtilsMaterialIconsScreen/  # Material Icons 展示
-│   └── UtilsTablerIconsScreen/    # Tabler Icons 展示
+│   └── Utils*/             # MUI 元件展示頁（字型、色彩、陰影、圖示）
 │
 ├── layout/
 │   ├── MainLayout/         # 主要版型（Header + Sidebar + 內容區）
-│   │   ├── Header/         # 頂部列（搜尋、通知、使用者選單）
-│   │   ├── Sidebar/        # 側邊選單（依 menu-items 渲染）
-│   │   └── LogoSection/    # Logo，點擊返回首頁
 │   ├── MinimalLayout/      # 最小版型（僅用於認證頁面）
 │   ├── Customization/      # 右側主題客製化面板
 │   └── NavigationScroll.js # 路由切換時自動捲回頂部
 │
-├── menu-items/             # 側邊選單定義
-│   ├── index.js            # 合併所有群組
-│   ├── dashboard.js        # 儀表板群組
-│   ├── utilities.js        # 工具頁群組
-│   └── other.js            # 其他群組（範例頁）
+├── menu-items/
+│   ├── index.js
+│   ├── dashboard.js
+│   ├── utilities.js
+│   └── other.js
 │
-├── components/             # 共用元件
-│   ├── AuthCardWrapper.jsx  # 認證頁面卡片容器
-│   ├── AuthWrapper1.js      # 認證頁面左側圖案背景
-│   ├── GlobalLoader.jsx     # 全域 loading overlay
-│   └── ProtectedRoute.jsx  # 路由守衛（未登入跳轉 /login）
+├── themes/
+│   └── defaultTheme.js     # MUI 完整預設值明列（供自訂主題對照）
 │
-├── ui-component/           # UI 基礎元件
-│   ├── ApexChart.jsx        # ApexCharts 封裝（SSR 安全）
-│   ├── ApexChartCore.jsx    # ApexCharts 核心動態載入
-│   ├── Loadable.jsx         # React.lazy 加載元件（帶 Suspense）
-│   ├── Loader.jsx           # 全頁載入指示器
-│   ├── Logo.jsx             # Logo 元件
-│   ├── cards/               # 卡片元件（MainCard、SubCard、AuthFooter）
-│   │   └── Skeleton/        # 骨架屏（載入中佔位）
-│   └── extended/            # 延伸元件（Avatar、Breadcrumbs、AnimateButton）
-│
-├── themes/                  # MUI 主題設定
-│   ├── index.js             # themes(customization) 工廠函式
-│   ├── palette.js           # 調色盤
-│   ├── typography.js        # 字型設定
-│   ├── compStyleOverride.js # 元件樣式覆寫
-│   └── defaultTheme.js      # MUI 完整預設值明列（供自訂主題對照）
-│
-├── hooks/
-│   └── useScriptRef.js      # 解決非同步操作後元件已卸載的問題
-│
-├── assets/                  # 靜態資源（圖片、SVG）
-└── utils/                   # 工具函式
+└── ui-component/
+    ├── ApexChart.jsx        # ApexCharts 封裝（SSR 安全）
+    ├── ApexChartCore.jsx    # ApexCharts 核心動態載入
+    ├── Loadable.jsx         # React.lazy 加載元件（帶 Suspense）
+    ├── Loader.jsx
+    ├── Logo.jsx
+    ├── cards/               # 卡片元件（MainCard、SubCard、AuthFooter）
+    │   └── Skeleton/        # 骨架屏（載入中佔位）
+    └── extended/            # 延伸元件（Avatar、Breadcrumbs、AnimateButton）
 ```
+
+### 使用者需自行建立的檔案
+
+以下檔案在樣板中未包含，為啟動應用程式前需建立的必要檔案，可參考 `authSagas.js`、`taskSagas.js` 作為實作參考：
+
+| 檔案 | 說明 |
+|------|------|
+| `sagas/index.js` | rootSaga，以 `all([...])` 組合所有 watcher |
+| `reducers/taskReducer.js` | 任務列表 slice reducer |
+| `middlewares/fetchingMiddleware.js` | 負責 dispatch `START_FETCHING` / `STOP_FETCHING` 的 middleware |
+| `apis/auth.js` | 登入 / 登出 API 函式 |
+| `apis/tasks.js` | 任務 CRUD API 函式 |
+| `actions/` | Redux action creator 函式（依業務需求建立） |
 
 ---
 
@@ -183,17 +171,96 @@ src/
 ```
 使用者輸入帳密
   → Formik 驗證（Yup schema）
-  → dispatch LOGIN_REQUEST
-  → authSagas: 呼叫 apis/auth.js
-  → 成功: 存入 token → dispatch LOGIN_SUCCESS → 跳轉 /dashboard/default
-  → 失敗: dispatch LOGIN_FAILURE → 顯示錯誤訊息
+  → dispatch SIGN_IN
+  → signInSaga（watcher: takeLatest）: 呼叫 apis/auth.js loginResult()
+  → 成功: dispatch SIGN_IN_SUCCESS → 更新 auth 狀態（isAuth: true、token、user）→ 跳轉 /dashboard/default
+  → 失敗: dispatch SIGN_IN_ERROR → 顯示 getSagaErrorMessage(error) 回傳的繁體中文訊息
 
 API 回應 401
-  → interceptors.js 攔截
-  → dispatch SIGN_OUT → 清除 token → 跳轉 /login
+  → interceptors.js 攔截（apis/interceptors.js）
+  → dispatch SIGN_OUT → auth 狀態重置（isAuth: false、token: ''、user: {}）
 ```
 
 redux-persist 設定 `blacklist: ['fetching', 'auth']`，token 不會持久化至 localStorage，關閉分頁後需重新登入。
+
+---
+
+## Saga 動作路由
+
+`sagas/watcher.js` 定義動作類型與 saga 的對應關係：
+
+| 動作類型 | 監聽方式 | 處理 Saga |
+|----------|----------|-----------|
+| `SIGN_IN` | `takeLatest` | `signInSaga` |
+| `GET_TASKS` | `takeLatest` | `getTasksSaga` |
+| `CREATE_TASK` | `takeEvery` | `createTasksSaga` |
+| `DELETE_TASK` | `takeEvery` | `deleteTasksSaga` |
+
+- `takeLatest`：同一動作重複觸發時，取消前一個未完成的 saga（適合查詢類操作）。
+- `takeEvery`：每次觸發都開啟一個獨立的 saga 實例（適合新增、刪除操作）。
+
+`constants/actionTypes.js` 以 `flux-constants` 自動為每個非同步動作產生三個 type：`ACTION`、`ACTION_SUCCESS`、`ACTION_ERROR`。
+
+需驗證的 API 呼叫模式（以 `taskSagas.js` 為例）：
+
+```js
+const token = yield select(({auth}) => auth.token);
+const {data: response} = yield call(yourApi, {
+  customHeaders: {Authorization: `Bearer ${token}`},
+  payload,
+});
+```
+
+---
+
+## Loading 狀態管理
+
+Redux store 中介層順序：`startFetchingMiddleware` → `sagaMiddleware` → `stopFetchingMiddleware`
+
+- 非同步動作（`SIGN_IN`、`GET_TASKS` 等）dispatch 時，`startFetchingMiddleware` 自動 dispatch `START_FETCHING(actionType)`
+- saga 完成後，`stopFetchingMiddleware` 自動 dispatch `STOP_FETCHING(actionType)`
+- `fetchingReducer` 以 `pendingActionTypes` 陣列記錄所有進行中的動作
+- `GlobalLoader` 監聽 `fetching.pendingActionTypes` 長度，有值時顯示全頁 loading overlay
+
+---
+
+## 錯誤碼設計
+
+所有 Saga 錯誤統一經由 `sagas/sagaErrorHandler.js` 轉換為繁體中文訊息後再 dispatch。
+
+### 無 response（網路層錯誤）
+
+`error.response` 為 `undefined` 時：
+
+```
+網路連線失敗，請確認網路狀態後再試
+```
+
+### HTTP 狀態碼對應
+
+| 狀態碼 | 訊息 |
+|--------|------|
+| 400 | 請求格式錯誤，請確認輸入資料 |
+| 401 | 帳號或密碼錯誤 |
+| 403 | 沒有權限執行此操作 |
+| 404 | 找不到相關資料 |
+| 422 | 資料驗證失敗，請確認輸入內容 |
+| 429 | 請求過於頻繁，請稍後再試 |
+| 500 | 伺服器發生錯誤，請稍後再試 |
+| 503 | 服務暫時無法使用，請稍後再試 |
+| 其他 | 操作失敗，請稍後再試 |
+
+另外，HTTP 401 由 `apis/interceptors.js` 攔截，直接 dispatch `SIGN_OUT`，優先於 Saga 錯誤處理執行。
+
+在 Saga 中使用：
+
+```js
+import {getSagaErrorMessage} from './sagaErrorHandler';
+
+} catch (error) {
+  yield put(errYourAction(getSagaErrorMessage(error)));
+}
+```
 
 ---
 
