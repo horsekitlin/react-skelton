@@ -391,12 +391,36 @@ e2e/
 ├── shared/
 │   └── config/env.js           # 共用設定（baseUrl、testAccount）
 └── web/
+    ├── fixtures/
+    │   └── authenticated.js    # authedPage：以測試帳號登入後提供 page，未設定帳密時 skip
     ├── page-objects/
-    │   └── LoginPage.js        # 登入頁 POM
+    │   ├── LoginPage.js        # 登入頁 POM
+    │   ├── RegisterPage.js     # 註冊頁 POM
+    │   ├── MainLayoutPage.js   # 側邊選單與登出
+    │   └── TaskPage.js         # 任務頁 POM
     └── tests/
-        └── auth/
-            └── login.spec.js   # 登入流程測試
+        ├── auth/
+        │   ├── login.spec.js           # 登入流程（含錯誤帳密）
+        │   ├── register.spec.js        # 註冊流程
+        │   ├── route-guard.spec.js     # 未登入路由守衛
+        │   ├── logout.spec.js          # 登出（需測試帳號）
+        │   └── session-expired.spec.js # API 回應 401 自動登出（需測試帳號）
+        ├── dashboard/
+        │   └── dashboard.spec.js       # Dashboard 內容（需測試帳號）
+        ├── layout/
+        │   └── layout.spec.js          # 側邊選單、搜尋、通知、個人選單、主題面板（需測試帳號）
+        ├── pages/
+        │   └── utilities.spec.js       # Typography、Color、Shadow、Icons、Sample 頁（需測試帳號）
+        └── tasks/
+            └── tasks.spec.js           # 任務分頁、新增、刪除（需測試帳號）
 ```
+
+需要 `TEST_PHONE` / `TEST_PASSWORD` 的測試在未設定時會 skip，且需要可連線的後端（`VITE_DOMAIN_URL`）。
+
+撰寫登入後測試的注意事項：
+- auth 不持久化，登入後不可重新載入頁面（`page.goto`），一律以側邊選單切換頁面。
+- 側邊選單預設收合（`customization.opened` 初始為 `false`），需先點 Header 的選單按鈕（`MainLayoutPage.openSidebar()`）。
+- 側邊選單項目的 role 是 `button`，不是 `link`。
 
 報告輸出：`e2e/playwright-report/`（HTML）、`e2e/test-results/results.xml`（JUnit）
 
